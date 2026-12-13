@@ -12,6 +12,7 @@ import type {
 export interface iSelectoresVista {
   idCantidad: string;
   idBtnEstimar: string;
+  idToggleBs: string;
   idContenedorEquipos: string;
   idAreaReporte: string;
   idFeedback: string;
@@ -41,19 +42,23 @@ export class vPresupuesto implements iVistaPresupuesto {
 
   protected _inputCantidad: HTMLInputElement;
   protected _btnEstimar: HTMLButtonElement;
+  protected _toggleBs: HTMLInputElement;
   protected _contenedorEquipos: HTMLElement;
   protected _areaReporte: HTMLElement;
   protected _feedback: HTMLElement;
+  protected _timerCopiado: number | null = null;
 
   constructor({
     idCantidad,
     idBtnEstimar,
+    idToggleBs,
     idContenedorEquipos,
     idAreaReporte,
     idFeedback,
   }: iSelectoresVista) {
     this._inputCantidad = this.obtenerElemento<HTMLInputElement>(idCantidad);
     this._btnEstimar = this.obtenerElemento<HTMLButtonElement>(idBtnEstimar);
+    this._toggleBs = this.obtenerElemento<HTMLInputElement>(idToggleBs);
     this._contenedorEquipos = this.obtenerElemento<HTMLElement>(idContenedorEquipos);
     this._areaReporte = this.obtenerElemento<HTMLElement>(idAreaReporte);
     this._feedback = this.obtenerElemento<HTMLElement>(idFeedback);
@@ -71,8 +76,38 @@ export class vPresupuesto implements iVistaPresupuesto {
     return elemento as T;
   }
 
+  protected formatearUSD(monto: number): string {
+    return Number.isInteger(monto) ? String(monto) : monto.toFixed(2);
+  }
+
+  protected formatearBs(monto: number): string {
+    return monto.toLocaleString('es-VE', {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2,
+    });
+  }
+
+  protected formatearFechaTasa(iso: string): string {
+    if (!iso) {
+      return '';
+    }
+    const fecha = new Date(iso);
+    if (Number.isNaN(fecha.getTime())) {
+      return '';
+    }
+    return fecha.toLocaleDateString('es-VE', {
+      day: '2-digit',
+      month: '2-digit',
+      year: 'numeric',
+    });
+  }
+
   public obtenerCantidadIngresada(): string {
     return this._inputCantidad.value;
+  }
+
+  public quiereConversionBs(): boolean {
+    return this._toggleBs.checked;
   }
 
   public renderizarFormularios(cantidad: number): void {
@@ -120,7 +155,12 @@ export class vPresupuesto implements iVistaPresupuesto {
       vPresupuesto.OPCIONES_SERVICIO,
     );
 
-    fila.append(etiqueta, selectTipo, selectServicio);
+    const precio = document.createElement('span');
+    precio.className = 'equipo-precio';
+    precio.dataset.precioEquipo = String(indice);
+    precio.textContent = '--';
+
+    fila.append(etiqueta, selectTipo, selectServicio, precio);
     return fila;
   }
 
@@ -143,6 +183,16 @@ export class vPresupuesto implements iVistaPresupuesto {
     }
 
     return select;
+  }
+
+  public actualizarPrecioTarjeta(numero: number, precio: number): void {
+    const badge = this._contenedorEquipos.querySelector<HTMLElement>(
+      `[data-precio-equipo="${numero}"]`,
+    );
+    if (!badge) {
+      return;
+    }
+    badge.textContent = `$${this.formatearUSD(precio)}`;
   }
 
   public capturarEquipos(): iSolicitudEquipo[] {
@@ -169,8 +219,23 @@ export class vPresupuesto implements iVistaPresupuesto {
     return equipos;
   }
 
-  public mostrarReporte(resumen: iResumenPresupuesto): void {
+  public mostrarReporte(
+    resumen: iResumenPresupuesto,
+    avisoTasa: string | null = null,
+  ): void {
     const fragmento = document.createDocumentFragment();
+
+    const cabeceraImpresion = document.createElement('div');
+    cabeceraImpresion.className = 'report-print-header';
+
+    const marcaPrint = document.createElement('strong');
+    marcaPrint.textContent = 'Servicios Peroza — Refrigeración y Climatización';
+
+    const datosPrint = document.createElement('p');
+    const hoy = new Date().toLocaleDateString('es-VE');
+    datosPrint.textContent = `Barquisimeto, Edo. Lara · +58 424-5776164 · Fecha: ${hoy}`;
+
+    cabeceraImpresion.append(marcaPrint, datosPrint);
 
     const titulo = document.createElement('h3');
     titulo.textContent = 'Presupuesto Estimado';
@@ -178,13 +243,25 @@ export class vPresupuesto implements iVistaPresupuesto {
     const bloqueTotal = document.createElement('div');
     bloqueTotal.className = 'report-total-block';
 
+    if (resumen.porcentajeDescuento > 0) {
+      const badgeDescuento = document.createElement('span');
+      badgeDescuento.className = 'report-discount-badge';
+      badgeDescuento.textContent = `${resumen.porcentajeDescuento}% de descuento aplicado por volumen`;
+
+      const lineaSubtotal = document.createElement('p');
+      lineaSubtotal.className = 'report-subtotal-line';
+      lineaSubtotal.textContent = `Subtotal: $${this.formatearUSD(resumen.subtotalUSD)} USD · Ahorro: -$${this.formatearUSD(resumen.montoDescuento)} USD`;
+
+      bloqueTotal.append(badgeDescuento, lineaSubtotal);
+    }
+
     const etiquetaTotal = document.createElement('span');
     etiquetaTotal.className = 'report-total-label';
     etiquetaTotal.textContent = 'Total estimado a pagar';
 
     const montoTotal = document.createElement('p');
     montoTotal.className = 'report-total-amount';
-    montoTotal.textContent = `$${resumen.totalPagar} `;
+    montoTotal.textContent = `$${this.formatearUSD(resumen.totalPagar)} `;
 
     const moneda = document.createElement('span');
     moneda.className = 'report-currency';
@@ -192,6 +269,28 @@ export class vPresupuesto implements iVistaPresupuesto {
     montoTotal.appendChild(moneda);
 
     bloqueTotal.append(etiquetaTotal, montoTotal);
+
+    if (resumen.conversionBs) {
+      const montoBs = document.createElement('p');
+      montoBs.className = 'report-bs-amount';
+      montoBs.textContent = `Equivalente referencial: Bs. ${this.formatearBs(resumen.conversionBs.totalBolivares)}`;
+
+      const detalleTasa = document.createElement('small');
+      detalleTasa.className = 'report-bs-rate';
+      const fechaFormateada = this.formatearFechaTasa(
+        resumen.conversionBs.fechaActualizacion,
+      );
+      detalleTasa.textContent = fechaFormateada
+        ? `Tasa BCV (${resumen.conversionBs.fuente}): ${this.formatearBs(resumen.conversionBs.tasa)} Bs/USD · Actualizado: ${fechaFormateada}`
+        : `Tasa BCV (${resumen.conversionBs.fuente}): ${this.formatearBs(resumen.conversionBs.tasa)} Bs/USD`;
+
+      bloqueTotal.append(montoBs, detalleTasa);
+    } else if (avisoTasa) {
+      const alertaTasa = document.createElement('small');
+      alertaTasa.className = 'report-rate-warning';
+      alertaTasa.textContent = avisoTasa;
+      bloqueTotal.appendChild(alertaTasa);
+    }
 
     const lista = document.createElement('ul');
     lista.className = 'report-list';
@@ -207,8 +306,8 @@ export class vPresupuesto implements iVistaPresupuesto {
     const etiquetaMasCaro = document.createTextNode('Servicio más costoso: ');
     const valorMasCaro = document.createElement('strong');
     valorMasCaro.textContent = resumen.equipoMasCostoso
-      ? `$${resumen.servicioMasCostoso} (${resumen.equipoMasCostoso.nombreTipo} — ${resumen.equipoMasCostoso.nombreServicio})`
-      : `$${resumen.servicioMasCostoso}`;
+      ? `$${this.formatearUSD(resumen.servicioMasCostoso)} (${resumen.equipoMasCostoso.nombreTipo} — ${resumen.equipoMasCostoso.nombreServicio})`
+      : `$${this.formatearUSD(resumen.servicioMasCostoso)}`;
     pMasCaro.append(etiquetaMasCaro, valorMasCaro);
 
     const pNota = document.createElement('p');
@@ -216,6 +315,9 @@ export class vPresupuesto implements iVistaPresupuesto {
     pNota.textContent = `Basado en ${resumen.cantidadEquipos} equipo(s) registrados. Monto referencial sujeto a diagnóstico técnico en sitio.`;
 
     meta.append(pMasCaro, pNota);
+
+    const acciones = document.createElement('div');
+    acciones.className = 'report-actions';
 
     const enlaceWhatsApp = document.createElement('a');
     enlaceWhatsApp.href = resumen.enlaceWhatsApp;
@@ -226,10 +328,31 @@ export class vPresupuesto implements iVistaPresupuesto {
     const iconoWa = document.createElement('i');
     iconoWa.className = 'fab fa-whatsapp';
     iconoWa.setAttribute('aria-hidden', 'true');
-
     enlaceWhatsApp.append(iconoWa, document.createTextNode(' Agendar por WhatsApp'));
 
-    fragmento.append(titulo, bloqueTotal, lista, meta, enlaceWhatsApp);
+    const btnCopiar = document.createElement('button');
+    btnCopiar.type = 'button';
+    btnCopiar.className = 'btn-report-secondary';
+    btnCopiar.dataset.accion = 'copiar-presupuesto';
+
+    const iconoCopiar = document.createElement('i');
+    iconoCopiar.className = 'fas fa-copy';
+    iconoCopiar.setAttribute('aria-hidden', 'true');
+    btnCopiar.append(iconoCopiar, document.createTextNode(' Copiar resumen'));
+
+    const btnImprimir = document.createElement('button');
+    btnImprimir.type = 'button';
+    btnImprimir.className = 'btn-report-secondary';
+    btnImprimir.dataset.accion = 'imprimir-presupuesto';
+
+    const iconoImprimir = document.createElement('i');
+    iconoImprimir.className = 'fas fa-print';
+    iconoImprimir.setAttribute('aria-hidden', 'true');
+    btnImprimir.append(iconoImprimir, document.createTextNode(' Descargar / Imprimir'));
+
+    acciones.append(enlaceWhatsApp, btnCopiar, btnImprimir);
+
+    fragmento.append(cabeceraImpresion, titulo, bloqueTotal, lista, meta, acciones);
 
     this._areaReporte.replaceChildren(fragmento);
     this._areaReporte.hidden = false;
@@ -251,7 +374,7 @@ export class vPresupuesto implements iVistaPresupuesto {
 
     const precio = document.createElement('span');
     precio.className = 'report-item-price';
-    precio.textContent = `$${detalle.precio}`;
+    precio.textContent = `$${this.formatearUSD(detalle.precio)}`;
 
     cabecera.append(nombre, precio);
 
@@ -268,6 +391,19 @@ export class vPresupuesto implements iVistaPresupuesto {
     this._areaReporte.replaceChildren();
   }
 
+  public mostrarCargandoReporte(cargando: boolean): void {
+    const boton = this._contenedorEquipos.querySelector<HTMLButtonElement>(
+      '[data-accion="generar-presupuesto"]',
+    );
+    if (!boton) {
+      return;
+    }
+    boton.disabled = cargando;
+    boton.textContent = cargando
+      ? 'Consultando tasa BCV...'
+      : 'Generar Presupuesto';
+  }
+
   public mostrarError(mensaje: string): void {
     this._feedback.textContent = mensaje.trim();
     this._feedback.hidden = false;
@@ -278,6 +414,36 @@ export class vPresupuesto implements iVistaPresupuesto {
     this._feedback.textContent = '';
     this._feedback.hidden = true;
     this._inputCantidad.removeAttribute('aria-invalid');
+  }
+
+  public mostrarFeedbackCopiado(exito: boolean): void {
+    const boton = this._areaReporte.querySelector<HTMLButtonElement>(
+      '[data-accion="copiar-presupuesto"]',
+    );
+    if (!boton) {
+      return;
+    }
+
+    if (this._timerCopiado !== null) {
+      window.clearTimeout(this._timerCopiado);
+    }
+
+    const icono = document.createElement('i');
+    icono.className = exito ? 'fas fa-check' : 'fas fa-exclamation-triangle';
+    icono.setAttribute('aria-hidden', 'true');
+
+    boton.replaceChildren(
+      icono,
+      document.createTextNode(exito ? ' ¡Resumen copiado!' : ' No se pudo copiar'),
+    );
+
+    this._timerCopiado = window.setTimeout(() => {
+      const iconoOriginal = document.createElement('i');
+      iconoOriginal.className = 'fas fa-copy';
+      iconoOriginal.setAttribute('aria-hidden', 'true');
+      boton.replaceChildren(iconoOriginal, document.createTextNode(' Copiar resumen'));
+      this._timerCopiado = null;
+    }, 2500);
   }
 
   public enfocarCantidad(): void {
@@ -294,10 +460,55 @@ export class vPresupuesto implements iVistaPresupuesto {
     });
   }
 
+  public alCambiarSeleccionEquipo(
+    manejador: (solicitud: iSolicitudEquipo) => void,
+  ): void {
+    this._contenedorEquipos.addEventListener('change', (evento: Event) => {
+      const objetivo = evento.target as HTMLElement | null;
+      const tarjeta = objetivo?.closest<HTMLElement>('.equipo-item');
+      if (!tarjeta) {
+        return;
+      }
+
+      const numero = Number(tarjeta.dataset.numero);
+      const selectTipo = tarjeta.querySelector<HTMLSelectElement>('.select-type');
+      const selectServicio =
+        tarjeta.querySelector<HTMLSelectElement>('.select-service');
+
+      if (!Number.isInteger(numero) || !selectTipo || !selectServicio) {
+        return;
+      }
+
+      manejador({
+        numero,
+        tipo: selectTipo.value as TipoEquipo,
+        servicio: selectServicio.value as TipoServicio,
+      });
+    });
+  }
+
   public alGenerarPresupuesto(manejador: () => void): void {
     this._contenedorEquipos.addEventListener('click', (evento: MouseEvent) => {
       const objetivo = evento.target as HTMLElement | null;
       if (objetivo?.closest('[data-accion="generar-presupuesto"]')) {
+        manejador();
+      }
+    });
+  }
+
+  public alCopiarPresupuesto(manejador: () => void): void {
+    this._areaReporte.addEventListener('click', (evento: MouseEvent) => {
+      const objetivo = evento.target as HTMLElement | null;
+      if (objetivo?.closest('[data-accion="copiar-presupuesto"]')) {
+        manejador();
+      }
+    });
+  }
+
+  public alImprimirPresupuesto(manejador: () => void): void {
+    this._areaReporte.addEventListener('click', (evento: MouseEvent) => {
+      const objetivo = evento.target as HTMLElement | null;
+      if (objetivo?.closest('[data-accion="imprimir-presupuesto"]')) {
         manejador();
       }
     });
