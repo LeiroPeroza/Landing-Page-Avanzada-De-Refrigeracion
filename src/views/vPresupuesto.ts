@@ -46,7 +46,6 @@ export class vPresupuesto implements iVistaPresupuesto {
   protected _contenedorEquipos: HTMLElement;
   protected _areaReporte: HTMLElement;
   protected _feedback: HTMLElement;
-  protected _timerCopiado: number | null = null;
 
   constructor({
     idCantidad,
@@ -237,23 +236,23 @@ export class vPresupuesto implements iVistaPresupuesto {
 
     cabeceraImpresion.append(marcaPrint, datosPrint);
 
+    const cabeceraReporte = document.createElement('div');
+    cabeceraReporte.className = 'report-header';
+
     const titulo = document.createElement('h3');
-    titulo.textContent = 'Presupuesto Estimado';
+    titulo.textContent = 'Resumen de Cotización';
+
+    const subtituloFecha = document.createElement('span');
+    subtituloFecha.className = 'report-badge-ref';
+    subtituloFecha.textContent = 'Estimado referencial';
+
+    cabeceraReporte.append(titulo, subtituloFecha);
 
     const bloqueTotal = document.createElement('div');
     bloqueTotal.className = 'report-total-block';
 
-    if (resumen.porcentajeDescuento > 0) {
-      const badgeDescuento = document.createElement('span');
-      badgeDescuento.className = 'report-discount-badge';
-      badgeDescuento.textContent = `${resumen.porcentajeDescuento}% de descuento aplicado por volumen`;
-
-      const lineaSubtotal = document.createElement('p');
-      lineaSubtotal.className = 'report-subtotal-line';
-      lineaSubtotal.textContent = `Subtotal: $${this.formatearUSD(resumen.subtotalUSD)} USD · Ahorro: -$${this.formatearUSD(resumen.montoDescuento)} USD`;
-
-      bloqueTotal.append(badgeDescuento, lineaSubtotal);
-    }
+    const colPrincipal = document.createElement('div');
+    colPrincipal.className = 'report-total-main';
 
     const etiquetaTotal = document.createElement('span');
     etiquetaTotal.className = 'report-total-label';
@@ -268,12 +267,12 @@ export class vPresupuesto implements iVistaPresupuesto {
     moneda.textContent = 'USD';
     montoTotal.appendChild(moneda);
 
-    bloqueTotal.append(etiquetaTotal, montoTotal);
+    colPrincipal.append(etiquetaTotal, montoTotal);
 
     if (resumen.conversionBs) {
       const montoBs = document.createElement('p');
       montoBs.className = 'report-bs-amount';
-      montoBs.textContent = `Equivalente referencial: Bs. ${this.formatearBs(resumen.conversionBs.totalBolivares)}`;
+      montoBs.textContent = `Equivalente BCV: Bs. ${this.formatearBs(resumen.conversionBs.totalBolivares)}`;
 
       const detalleTasa = document.createElement('small');
       detalleTasa.className = 'report-bs-rate';
@@ -281,16 +280,48 @@ export class vPresupuesto implements iVistaPresupuesto {
         resumen.conversionBs.fechaActualizacion,
       );
       detalleTasa.textContent = fechaFormateada
-        ? `Tasa BCV (${resumen.conversionBs.fuente}): ${this.formatearBs(resumen.conversionBs.tasa)} Bs/USD · Actualizado: ${fechaFormateada}`
-        : `Tasa BCV (${resumen.conversionBs.fuente}): ${this.formatearBs(resumen.conversionBs.tasa)} Bs/USD`;
+        ? `Tasa BCV: ${this.formatearBs(resumen.conversionBs.tasa)} Bs/USD · ${fechaFormateada}`
+        : `Tasa BCV: ${this.formatearBs(resumen.conversionBs.tasa)} Bs/USD`;
 
-      bloqueTotal.append(montoBs, detalleTasa);
+      colPrincipal.append(montoBs, detalleTasa);
     } else if (avisoTasa) {
       const alertaTasa = document.createElement('small');
       alertaTasa.className = 'report-rate-warning';
       alertaTasa.textContent = avisoTasa;
-      bloqueTotal.appendChild(alertaTasa);
+      colPrincipal.appendChild(alertaTasa);
     }
+
+    const colResumen = document.createElement('div');
+    colResumen.className = 'report-total-aside';
+
+    if (resumen.porcentajeDescuento > 0) {
+      const badgeDescuento = document.createElement('span');
+      badgeDescuento.className = 'report-discount-badge';
+      badgeDescuento.textContent = `${resumen.porcentajeDescuento}% descuento aplicado`;
+
+      const lineaSubtotal = document.createElement('p');
+      lineaSubtotal.className = 'report-subtotal-line';
+      lineaSubtotal.textContent = `Subtotal: $${this.formatearUSD(resumen.subtotalUSD)} USD`;
+
+      const lineaAhorro = document.createElement('p');
+      lineaAhorro.className = 'report-savings-line';
+      lineaAhorro.textContent = `Ahorro: -$${this.formatearUSD(resumen.montoDescuento)} USD`;
+
+      colResumen.append(badgeDescuento, lineaSubtotal, lineaAhorro);
+    } else {
+      const badgeEquipos = document.createElement('span');
+      badgeEquipos.className = 'report-count-badge';
+      badgeEquipos.textContent = `${resumen.cantidadEquipos} equipo(s) cotizados`;
+
+      const tipDescuento = document.createElement('p');
+      tipDescuento.className = 'report-subtotal-line';
+      tipDescuento.textContent =
+        'Cotiza 3 o más equipos para obtener 10% de descuento.';
+
+      colResumen.append(badgeEquipos, tipDescuento);
+    }
+
+    bloqueTotal.append(colPrincipal, colResumen);
 
     const lista = document.createElement('ul');
     lista.className = 'report-list';
@@ -330,29 +361,29 @@ export class vPresupuesto implements iVistaPresupuesto {
     iconoWa.setAttribute('aria-hidden', 'true');
     enlaceWhatsApp.append(iconoWa, document.createTextNode(' Agendar por WhatsApp'));
 
-    const btnCopiar = document.createElement('button');
-    btnCopiar.type = 'button';
-    btnCopiar.className = 'btn-report-secondary';
-    btnCopiar.dataset.accion = 'copiar-presupuesto';
-
-    const iconoCopiar = document.createElement('i');
-    iconoCopiar.className = 'fas fa-copy';
-    iconoCopiar.setAttribute('aria-hidden', 'true');
-    btnCopiar.append(iconoCopiar, document.createTextNode(' Copiar resumen'));
-
     const btnImprimir = document.createElement('button');
     btnImprimir.type = 'button';
-    btnImprimir.className = 'btn-report-secondary';
+    btnImprimir.className = 'btn-report-link';
     btnImprimir.dataset.accion = 'imprimir-presupuesto';
 
     const iconoImprimir = document.createElement('i');
-    iconoImprimir.className = 'fas fa-print';
+    iconoImprimir.className = 'fas fa-file-pdf';
     iconoImprimir.setAttribute('aria-hidden', 'true');
-    btnImprimir.append(iconoImprimir, document.createTextNode(' Descargar / Imprimir'));
+    btnImprimir.append(
+      iconoImprimir,
+      document.createTextNode(' Guardar en PDF / Imprimir'),
+    );
 
-    acciones.append(enlaceWhatsApp, btnCopiar, btnImprimir);
+    acciones.append(enlaceWhatsApp, btnImprimir);
 
-    fragmento.append(cabeceraImpresion, titulo, bloqueTotal, lista, meta, acciones);
+    fragmento.append(
+      cabeceraImpresion,
+      cabeceraReporte,
+      bloqueTotal,
+      lista,
+      meta,
+      acciones,
+    );
 
     this._areaReporte.replaceChildren(fragmento);
     this._areaReporte.hidden = false;
@@ -369,14 +400,23 @@ export class vPresupuesto implements iVistaPresupuesto {
     const cabecera = document.createElement('div');
     cabecera.className = 'report-item-header';
 
+    const bloqueTitulo = document.createElement('div');
+    bloqueTitulo.className = 'report-item-title';
+
+    const numero = document.createElement('span');
+    numero.className = 'report-item-num';
+    numero.textContent = `#${detalle.numero}`;
+
     const nombre = document.createElement('strong');
-    nombre.textContent = `Equipo #${detalle.numero} — ${detalle.nombreTipo} · ${detalle.nombreServicio}`;
+    nombre.textContent = `${detalle.nombreTipo} · ${detalle.nombreServicio}`;
+
+    bloqueTitulo.append(numero, nombre);
 
     const precio = document.createElement('span');
     precio.className = 'report-item-price';
     precio.textContent = `$${this.formatearUSD(detalle.precio)}`;
 
-    cabecera.append(nombre, precio);
+    cabecera.append(bloqueTitulo, precio);
 
     const descripcion = document.createElement('small');
     descripcion.className = 'report-tech-detail';
@@ -414,36 +454,6 @@ export class vPresupuesto implements iVistaPresupuesto {
     this._feedback.textContent = '';
     this._feedback.hidden = true;
     this._inputCantidad.removeAttribute('aria-invalid');
-  }
-
-  public mostrarFeedbackCopiado(exito: boolean): void {
-    const boton = this._areaReporte.querySelector<HTMLButtonElement>(
-      '[data-accion="copiar-presupuesto"]',
-    );
-    if (!boton) {
-      return;
-    }
-
-    if (this._timerCopiado !== null) {
-      window.clearTimeout(this._timerCopiado);
-    }
-
-    const icono = document.createElement('i');
-    icono.className = exito ? 'fas fa-check' : 'fas fa-exclamation-triangle';
-    icono.setAttribute('aria-hidden', 'true');
-
-    boton.replaceChildren(
-      icono,
-      document.createTextNode(exito ? ' ¡Resumen copiado!' : ' No se pudo copiar'),
-    );
-
-    this._timerCopiado = window.setTimeout(() => {
-      const iconoOriginal = document.createElement('i');
-      iconoOriginal.className = 'fas fa-copy';
-      iconoOriginal.setAttribute('aria-hidden', 'true');
-      boton.replaceChildren(iconoOriginal, document.createTextNode(' Copiar resumen'));
-      this._timerCopiado = null;
-    }, 2500);
   }
 
   public enfocarCantidad(): void {
@@ -491,15 +501,6 @@ export class vPresupuesto implements iVistaPresupuesto {
     this._contenedorEquipos.addEventListener('click', (evento: MouseEvent) => {
       const objetivo = evento.target as HTMLElement | null;
       if (objetivo?.closest('[data-accion="generar-presupuesto"]')) {
-        manejador();
-      }
-    });
-  }
-
-  public alCopiarPresupuesto(manejador: () => void): void {
-    this._areaReporte.addEventListener('click', (evento: MouseEvent) => {
-      const objetivo = evento.target as HTMLElement | null;
-      if (objetivo?.closest('[data-accion="copiar-presupuesto"]')) {
         manejador();
       }
     });
