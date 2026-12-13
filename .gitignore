@@ -1,0 +1,9 @@
+# Dependencias y compilación
+node_modules/
+dist/
+
+# Archivos del sistema y logs
+.DS_Store
+Thumbs.db
+*.log
+.env

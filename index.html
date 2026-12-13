@@ -14,25 +14,26 @@
 
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#01228b">
 
   <!-- Título y descripción principal -->
   <title>Servicios Peroza | Climatización Profesional en Barquisimeto</title>
   <meta name="description"
-    content="Reparación y mantenimiento de aires acondicionados, neveras y cuartos fríos en Barquisimeto. Técnico certificado Leiro Peroza. ¡Garantía por escrito! Servicio rápido y honesto.">
+    content="Reparación, mantenimiento e instalación de aires acondicionados, neveras, vitrinas y cuartos fríos en Barquisimeto y Cabudare. Técnico certificado Leiro Peroza con garantía por escrito.">
 
   <!-- SEO Básico -->
   <meta name="keywords"
-    content="refrigeración barquisimeto, aire acondicionado lara, reparación de aires, mantenimiento de aires, técnico refrigeración, neveras, cuartos fríos, vitrinas refrigeradas">
+    content="refrigeración barquisimeto, aire acondicionado lara, técnico refrigeración barquisimeto, reparación de aires barquisimeto, mantenimiento de aires cabudare, reparación neveras, vitrinas refrigeradas, cuartos fríos">
   <meta name="author" content="Servicios Peroza">
   <meta name="robots" content="index, follow">
-  <link rel="canonical" href="https://serviciosperoza.netlify.app">
+  <link rel="canonical" href="https://serviciosperoza.netlify.app/">
 
   <!-- Facebook / WhatsApp -->
   <meta property="og:type" content="website">
-  <meta property="og:url" content="https://serviciosperoza.netlify.app">
+  <meta property="og:url" content="https://serviciosperoza.netlify.app/">
   <meta property="og:title" content="Servicios Peroza | Climatización Profesional en Barquisimeto">
   <meta property="og:description"
-    content="Reparación y mantenimiento de aires acondicionados, neveras y cuartos fríos. Técnico certificado. ¡Garantía por escrito!">
+    content="Reparación y mantenimiento de aires acondicionados, neveras, vitrinas y cuartos fríos en Barquisimeto. Técnico certificado. ¡Garantía por escrito!">
   <meta property="og:image" content="https://serviciosperoza.netlify.app/resources/logo.jpg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="1200">
@@ -41,50 +42,128 @@
 
   <!-- Twitter / X -->
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:url" content="https://serviciosperoza.netlify.app">
-  <meta name="twitter:title" content="Servicios Peroza | Climatización Profesional">
+  <meta name="twitter:url" content="https://serviciosperoza.netlify.app/">
+  <meta name="twitter:title" content="Servicios Peroza | Climatización Profesional en Barquisimeto">
   <meta name="twitter:description"
-    content="Reparación y mantenimiento de aires acondicionados en Barquisimeto. Técnico certificado. ¡Garantía por escrito!">
+    content="Reparación y mantenimiento de aires acondicionados, neveras y cuartos fríos en Barquisimeto. ¡Garantía por escrito!">
   <meta name="twitter:image" content="https://serviciosperoza.netlify.app/resources/logo.jpg">
 
-  <!-- Favicon -->
-  <link rel="shortcut icon" href="./resources/logo.jpg" type="image/jpeg">
-  <link rel="icon" href="./resources/logo.jpg" type="image/jpeg">
+  <!-- Favicons (cuadrados 1:1 para Google Search, iOS y Android) -->
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" sizes="32x32" href="./resources/favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="./resources/android-chrome-192x192.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="./resources/apple-touch-icon.png">
 
   <!-- Estilos -->
   <link rel="stylesheet" href="./styles/style.css">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
   <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;800&display=swap" rel="stylesheet">
 
-  <!-- Structured Data (JSON-LD) para SEO Local -->
+  <!-- Structured Data (JSON-LD): WebSite (Site Name) + HVACBusiness (SEO Local) -->
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
-    "@type": "HVACBusiness",
-    "name": "Servicios Peroza",
-    "image": "https://serviciosperoza.netlify.app/resources/logo.jpg",
-    "description": "Reparación y mantenimiento de aires acondicionados, neveras y cuartos fríos en Barquisimeto",
-    "address": {
-      "@type": "PostalAddress",
-      "addressLocality": "Barquisimeto",
-      "addressRegion": "Lara",
-      "addressCountry": "VE"
-    },
-    "geo": {
-      "@type": "GeoCoordinates",
-      "latitude": "10.0647",
-      "longitude": "-69.3570"
-    },
-    "telephone": "+58-424-5776164",
-    "priceRange": "$$",
-    "openingHoursSpecification": {
-      "@type": "OpeningHoursSpecification",
-      "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"],
-      "opens": "08:00",
-      "closes": "18:00"
-    },
-    "sameAs": [
-      "https://wa.me/584245776164"
+    "@graph": [
+      {
+        "@type": "WebSite",
+        "@id": "https://serviciosperoza.netlify.app/#website",
+        "url": "https://serviciosperoza.netlify.app/",
+        "name": "Servicios Peroza",
+        "alternateName": [
+          "Servicios Peroza Barquisimeto",
+          "Servicios Peroza - Refrigeración & Climatización"
+        ],
+        "inLanguage": "es-VE"
+      },
+      {
+        "@type": "HVACBusiness",
+        "@id": "https://serviciosperoza.netlify.app/#business",
+        "name": "Servicios Peroza",
+        "url": "https://serviciosperoza.netlify.app/",
+        "logo": "https://serviciosperoza.netlify.app/resources/android-chrome-192x192.png",
+        "image": "https://serviciosperoza.netlify.app/resources/logo.jpg",
+        "description": "Reparación, mantenimiento, instalación y carga de gas para aires acondicionados, neveras, vitrinas refrigeradas y cuartos fríos en Barquisimeto y Cabudare. Técnico certificado con garantía por escrito.",
+        "telephone": "+58-424-5776164",
+        "email": "serviciosperoza@gmail.com",
+        "priceRange": "$$",
+        "address": {
+          "@type": "PostalAddress",
+          "addressLocality": "Barquisimeto",
+          "addressRegion": "Lara",
+          "addressCountry": "VE"
+        },
+        "areaServed": [
+          {
+            "@type": "City",
+            "name": "Barquisimeto"
+          },
+          {
+            "@type": "City",
+            "name": "Cabudare"
+          },
+          {
+            "@type": "State",
+            "name": "Lara"
+          }
+        ],
+        "geo": {
+          "@type": "GeoCoordinates",
+          "latitude": 10.0647,
+          "longitude": -69.3570
+        },
+        "openingHoursSpecification": [
+          {
+            "@type": "OpeningHoursSpecification",
+            "dayOfWeek": [
+              "Monday",
+              "Tuesday",
+              "Wednesday",
+              "Thursday",
+              "Friday",
+              "Saturday"
+            ],
+            "opens": "09:00",
+            "closes": "18:00"
+          }
+        ],
+        "hasOfferCatalog": {
+          "@type": "OfferCatalog",
+          "name": "Servicios de Refrigeración y Climatización",
+          "itemListElement": [
+            {
+              "@type": "Offer",
+              "itemOffered": {
+                "@type": "Service",
+                "name": "Mantenimiento y limpieza profunda de aires acondicionados"
+              }
+            },
+            {
+              "@type": "Offer",
+              "itemOffered": {
+                "@type": "Service",
+                "name": "Reparación de aires acondicionados y neveras"
+              }
+            },
+            {
+              "@type": "Offer",
+              "itemOffered": {
+                "@type": "Service",
+                "name": "Carga de gas refrigerante y detección de fugas"
+              }
+            },
+            {
+              "@type": "Offer",
+              "itemOffered": {
+                "@type": "Service",
+                "name": "Servicio técnico para vitrinas refrigeradas y cuartos fríos"
+              }
+            }
+          ]
+        },
+        "sameAs": [
+          "https://wa.me/584245776164"
+        ]
+      }
     ]
   }
   </script>
@@ -93,7 +172,7 @@
 <body>
   <nav class="navbar">
     <div class="container nav-flex">
-      <img src="./resources/logo.jpg" alt="Logo Servicios Peroza" class="nav-logo">
+      <img src="./resources/logo.jpg" alt="Logo de Servicios Peroza - Climatización en Barquisimeto" class="nav-logo">
       <ul class="nav-links">
         <li><a href="#servicios">Servicios</a></li>
         <li><a href="#garantia">Garantía</a></li>
@@ -149,14 +228,26 @@
           <i class="fas fa-award" aria-hidden="true"></i>
           <h3>Certificación Oficial</h3>
         </div>
-        <img src="./resources/diploma.jpg" alt="Diploma de certificación técnica" class="img-zoom">
+        <img
+          src="./resources/diploma.jpg"
+          alt="Diploma de técnico certificado en refrigeración y aire acondicionado en Barquisimeto - Leiro Peroza"
+          class="img-zoom"
+          loading="lazy"
+          decoding="async"
+        >
       </div>
       <div class="trust-card">
         <div class="card-header">
           <i class="fas fa-file-signature" aria-hidden="true"></i>
           <h3>Garantía Real</h3>
         </div>
-        <img src="./resources/tarjeta-detras.jpg" alt="Tarjeta de garantía por escrito" class="img-zoom">
+        <img
+          src="./resources/tarjeta-detras.jpg"
+          alt="Tarjeta de garantía por escrito de Servicios Peroza en Barquisimeto"
+          class="img-zoom"
+          loading="lazy"
+          decoding="async"
+        >
       </div>
     </div>
   </section>
@@ -246,7 +337,7 @@
   <footer class="main-footer">
     <div class="container footer-grid">
       <div class="footer-info">
-        <img src="./resources/logo.jpg" alt="Logo Servicios Peroza" class="footer-logo">
+        <img src="./resources/logo.jpg" alt="Servicios Peroza Barquisimeto" class="footer-logo" loading="lazy" decoding="async">
         <p>Servicio técnico especializado en Barquisimeto. Calidad, honestidad y garantía en cada reparación.</p>
       </div>
 
