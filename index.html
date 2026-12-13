@@ -54,7 +54,7 @@
   <!-- Estilos -->
   <link rel="stylesheet" href="./styles/style.css">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
-  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;800&display=swap" rel="stylesheet">
 
   <!-- Structured Data (JSON-LD) para SEO Local -->
   <script type="application/ld+json">
@@ -97,6 +97,7 @@
       <ul class="nav-links">
         <li><a href="#servicios">Servicios</a></li>
         <li><a href="#garantia">Garantía</a></li>
+        <li><a href="#presupuesto">Presupuesto</a></li>
         <li>
           <a href="https://wa.me/584245776164" class="btn-whatsapp" target="_blank" rel="noopener noreferrer">
             <i class="fab fa-whatsapp" aria-hidden="true"></i> Contactar
@@ -107,13 +108,13 @@
   </nav>
 
   <header class="hero">
-    <div class="hero-content">
+    <div class="container hero-content">
       <span class="badge">Técnico Certificado</span>
       <h1>Tu hogar siempre a la <br><span>temperatura ideal</span></h1>
-      <p>Mantenimiento y reparación de aires acondicionados con garantía por escrito. Servicio rápido en Barquisimeto.</p>
+      <p>Mantenimiento y reparación de aires acondicionados, neveras, vitrinas y cuartos fríos con garantía por escrito. Servicio rápido en Barquisimeto.</p>
       <div class="hero-btns">
         <a href="https://wa.me/584245776164" class="btn-primary" target="_blank" rel="noopener noreferrer">Agendar Revisión</a>
-        <a href="#servicios" class="btn-secondary">Ver Servicios</a>
+        <a href="#presupuesto" class="btn-secondary">Calcular Presupuesto</a>
       </div>
     </div>
   </header>
@@ -161,11 +162,16 @@
   </section>
 
   <!-- CALCULADORA -->
-  <!-- CALCULADORA -->
   <section id="presupuesto" class="calculator-section container">
     <div class="calc-card">
-      <h2 class="calc-title"><i class="fas fa-calculator" aria-hidden="true"></i> Presupuesto en Línea</h2>
-      <p class="calc-subtitle">Calcula el costo estimado según tu tipo de equipo y servicio. Sin compromiso.</p>
+      <div class="calc-header">
+        <span class="calc-promo-badge">
+          <i class="fas fa-tags" aria-hidden="true"></i>
+          10% de descuento al cotizar 3 o más equipos
+        </span>
+        <h2 class="calc-title"><i class="fas fa-calculator" aria-hidden="true"></i> Presupuesto en Línea</h2>
+        <p class="calc-subtitle">Calcula el costo estimado según tu tipo de equipo y servicio en segundos. Sin compromiso.</p>
+      </div>
 
       <div class="input-group">
         <label for="cantidadEquipos">¿Cuántos equipos de refrigeración vamos a trabajar?</label>
@@ -189,24 +195,20 @@
           <input type="checkbox" id="toggleConversionBs" class="calc-checkbox">
           <span>Mostrar equivalente referencial en Bolívares (Tasa oficial BCV)</span>
         </label>
-        <p class="calc-promo-hint">
-          <i class="fas fa-tags" aria-hidden="true"></i>
-          10% de descuento automático al cotizar 3 o más equipos.
-        </p>
       </div>
 
-      <p class="calc-note">
-        ¿Tu equipo no está en la lista?
+      <div id="contenedorEquipos"></div>
+
+      <div id="areaReporte" class="report-box" aria-live="polite" hidden></div>
+
+      <p class="calc-footer-note">
+        ¿Tu equipo no aparece en la lista?
         <a
           href="https://wa.me/584245776164?text=Hola%20Servicios%20Peroza%2C%20quiero%20consultar%20por%20un%20equipo%20que%20no%20est%C3%A1%20en%20la%20calculadora."
           target="_blank"
           rel="noopener noreferrer"
         >Escríbenos por WhatsApp para cotizarlo</a>.
       </p>
-
-      <div id="contenedorEquipos"></div>
-
-      <div id="areaReporte" class="report-box" aria-live="polite" hidden></div>
     </div>
   </section>
 
@@ -218,11 +220,11 @@
         <div class="process-step">
           <div class="process-number">1</div>
           <h4>Cotiza</h4>
-          <p>Selecciona tus equipos y servicios</p>
+          <p>Selecciona tus equipos y servicios en línea</p>
         </div>
         <div class="process-step">
           <div class="process-number">2</div>
-          <h4>Agendas</h4>
+          <h4>Agenda</h4>
           <p>Coordinamos fecha y hora por WhatsApp</p>
         </div>
         <div class="process-step">
@@ -230,6 +232,13 @@
           <h4>Solucionamos</h4>
           <p>Servicio técnico con garantía por escrito</p>
         </div>
+      </div>
+
+      <div class="process-cta">
+        <p>¿Listo para coordinar tu visita técnica en Barquisimeto?</p>
+        <a href="https://wa.me/584245776164" class="btn-primary btn-whatsapp-report" target="_blank" rel="noopener noreferrer">
+          <i class="fab fa-whatsapp" aria-hidden="true"></i> Escribir por WhatsApp
+        </a>
       </div>
     </div>
   </section>

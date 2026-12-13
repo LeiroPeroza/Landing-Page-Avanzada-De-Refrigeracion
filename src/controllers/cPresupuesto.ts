@@ -62,10 +62,6 @@ export class cPresupuesto {
       void this.manejarGenerarPresupuesto();
     });
 
-    this._vista.alCopiarPresupuesto(() => {
-      void this.manejarCopiarPresupuesto();
-    });
-
     this._vista.alImprimirPresupuesto(() => {
       this.manejarImprimirPresupuesto();
     });
@@ -213,38 +209,6 @@ export class cPresupuesto {
         'Ocurrió un error al calcular el presupuesto. Verifica tus selecciones e inténtalo de nuevo.',
       );
     }
-  }
-
-  protected async manejarCopiarPresupuesto(): Promise<void> {
-    if (!this._ultimoResumen) {
-      return;
-    }
-
-    const texto = this._ultimoResumen.mensajeWhatsApp;
-
-    try {
-      if (navigator.clipboard && window.isSecureContext) {
-        await navigator.clipboard.writeText(texto);
-      } else {
-        this.copiarConFallback(texto);
-      }
-      this._vista.mostrarFeedbackCopiado(true);
-    } catch (error) {
-      console.error('No se pudo copiar el presupuesto:', error);
-      this._vista.mostrarFeedbackCopiado(false);
-    }
-  }
-
-  protected copiarConFallback(texto: string): void {
-    const area = document.createElement('textarea');
-    area.value = texto;
-    area.style.position = 'fixed';
-    area.style.opacity = '0';
-    document.body.appendChild(area);
-    area.focus();
-    area.select();
-    document.execCommand('copy');
-    document.body.removeChild(area);
   }
 
   protected manejarImprimirPresupuesto(): void {

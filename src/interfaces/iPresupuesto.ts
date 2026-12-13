@@ -62,11 +62,9 @@ export interface iVistaPresupuesto {
   mostrarCargandoReporte(cargando: boolean): void;
   mostrarError(mensaje: string): void;
   limpiarError(): void;
-  mostrarFeedbackCopiado(exito: boolean): void;
   enfocarCantidad(): void;
   alSolicitarFormularios(manejador: () => void): void;
   alCambiarSeleccionEquipo(manejador: (solicitud: iSolicitudEquipo) => void): void;
   alGenerarPresupuesto(manejador: () => void): void;
-  alCopiarPresupuesto(manejador: () => void): void;
   alImprimirPresupuesto(manejador: () => void): void;
 }
