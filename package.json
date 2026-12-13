@@ -1,0 +1,15 @@
+{
+  "name": "servicios-peroza-landing",
+  "version": "2.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Landing Page y calculadora polimórfica de presupuestos en TypeScript MVC para Servicios Peroza",
+  "scripts": {
+    "build": "tsc",
+    "watch": "tsc --watch",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "typescript": "^7.0.2"
+  }
+}
